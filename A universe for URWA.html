@@ -1,0 +1,282 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>body{margin:0}</style>
+<title>A universe for URWA</title>
+<meta name="claude:search" content="An animated friendship letter for URWA. Three tulips built entirely from the word URWA bloom in 3D, turn into a beating heart, and end with a guessing game. Dark and cinematic.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Great+Vibes&family=Cinzel:wght@500&display=swap">
+<style>
+:root{--night:#07040a;--pink:#ff7cc0;--blush:#ffd9ec;--rose:#e83e8c;
+--serif:'Cormorant Garamond',Georgia,serif;--script:'Great Vibes','Snell Roundhand',cursive;--caps:'Cinzel',Georgia,serif;color-scheme:dark}
+html,body{height:100%}
+body{background:var(--night);color:var(--blush);overflow:hidden;font-family:var(--serif)}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+.layer{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+padding-block:32px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px));
+pointer-events:none;opacity:0;visibility:hidden;transition:opacity 1.4s,visibility 1.4s}
+.layer.on{opacity:1;visibility:visible}
+#caption{justify-content:flex-end;padding-block:0 9vh}
+#caption p{margin:0;max-width:26ch;font-style:italic;font-size:clamp(21px,4.6vw,32px);line-height:1.35;text-wrap:balance;text-shadow:0 0 18px var(--night),0 0 8px var(--night),0 0 24px var(--rose)}
+#letter{justify-content:flex-start;padding-block:0}
+#scroll{width:100%;max-width:34rem;height:100%;overflow:hidden;mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
+#lines{padding-block:42vh 42vh}
+#lines p{margin:0 0 1.1em;font-size:clamp(20px,4.6vw,27px);line-height:1.45;opacity:0;transform:translateY(12px);transition:opacity 1.8s,transform 1.8s}
+#lines p.on{opacity:1;transform:none}
+#lines p.name{font-family:var(--caps);color:var(--pink);letter-spacing:.3em}
+#sig{gap:clamp(6px,1.8vh,18px)}
+.hand{font-family:var(--script);line-height:1.5;padding:0 .35em;white-space:nowrap;clip-path:inset(-20% 100% -20% 0);text-shadow:0 0 8px var(--pink),0 0 26px var(--rose)}
+#forever{font-size:clamp(30px,8vw,52px)}
+#arsal{font-size:clamp(52px,15vw,116px);color:#fff}
+#full{font-family:var(--caps);font-size:clamp(14px,3.8vw,20px);letter-spacing:.42em;padding-left:.42em;color:var(--blush);opacity:0;transition:opacity 2.4s}
+#full.on{opacity:1}
+#end{margin-top:3vh;display:flex;flex-direction:column;align-items:center;gap:14px;opacity:0;visibility:hidden;transition:opacity 1.6s,visibility 1.6s}
+#end.on{opacity:1;visibility:visible}
+#end small{font-size:17px;font-style:italic}
+button{pointer-events:auto;font:italic 500 20px var(--serif);color:#fff;background:#e83e8c2e;border:1px solid var(--pink);border-radius:99px;padding:13px 28px;cursor:pointer;box-shadow:0 0 22px #e83e8c88,inset 0 0 14px #ff7cc055}
+button:hover{background:#e83e8c55}
+button:focus-visible{outline:2px solid #fff;outline-offset:4px}
+#guess{gap:16px}
+#guess h2{margin:0;font:italic 500 clamp(28px,7vw,42px) var(--serif);text-wrap:balance}
+#guess form{display:flex;flex-direction:column;align-items:center;gap:14px;pointer-events:auto;width:100%;max-width:20rem}
+#guess input{width:100%;box-sizing:border-box;text-align:center;font:500 22px var(--serif);color:#fff;background:#07040acc;border:1px solid var(--pink);border-radius:99px;padding:12px 18px}
+#guess input:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#msg{min-height:1.5em;margin:0;font-size:20px;font-style:italic;text-shadow:0 0 8px var(--night)}
+#replay{font-size:17px}
+#zb{position:fixed;right:max(14px,env(safe-area-inset-right,0px));top:50%;translate:0 -50%;display:flex;flex-direction:column;gap:12px;opacity:0;visibility:hidden;transition:opacity 1.2s,visibility 1.2s}
+#zb.on{opacity:1;visibility:visible}
+#zb button{padding:0;width:52px;height:52px;border-radius:50%;font:500 30px/1 var(--serif)}
+@keyframes pl{50%{box-shadow:0 0 44px #ff7cc0,inset 0 0 18px #ff7cc0}}
+#zin.pulse{animation:pl 1.2s infinite}
+#snd{position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));padding:0;width:44px;height:44px;border-radius:50%;font:22px/1 var(--serif);opacity:0;visibility:hidden;transition:opacity 1.2s,visibility 1.2s}
+#snd.on{opacity:1;visibility:visible}
+#start h1{margin:0 0 28px;font:500 clamp(46px,14vw,96px) var(--caps);letter-spacing:.18em;padding-left:.18em;color:#fff;text-shadow:0 0 24px var(--rose)}
+</style>
+<canvas id="c" aria-hidden="true"></canvas>
+<div class="layer on" id="start"><h1>URWA</h1><button id="begin">Open your little universe</button></div>
+<div class="layer" id="caption" aria-live="polite"><p></p></div>
+<div class="layer" id="letter"><div id="scroll"><div id="lines"></div></div></div>
+<div class="layer" id="guess">
+  <h2>Guess who made this little universe for you?</h2>
+  <form id="form" autocomplete="off"><input id="answer" aria-label="Your guess" placeholder="Type a name" maxlength="40"><button>Guess ❤️</button></form>
+  <p id="msg" role="status"></p>
+  <button id="replay">Experience our little universe again</button>
+</div>
+<button id="snd" aria-label="Toggle music">♪</button>
+<div id="zb"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
+<div class="layer" id="sig">
+  <div class="hand" id="forever">Forever your friend...</div>
+  <div class="hand" id="arsal"></div>
+  <div id="full"></div>
+  <div id="end"><button id="again">Experience our little universe again ❤️</button><small>Made with care, for a true friend.</small></div>
+</div>
+<script>
+const $=id=>document.getElementById(id), cv=$('c'), g=cv.getContext('2d');
+const TAU=Math.PI*2, clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), ease=v=>{v=clamp(v);return v*v*(3-2*v)}, lerp=(a,b,t)=>a+(b-a)*t, rnd=(a=0,b=1)=>a+Math.random()*(b-a);
+let W,H,S,DPR;
+function size(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;S=Math.min(W/560,H/760)}
+addEventListener('resize',size);size();
+
+function sprite(color){const c=document.createElement('canvas');c.width=128;c.height=56;const x=c.getContext('2d');
+  x.font='700 30px Georgia,serif';x.textAlign='center';x.textBaseline='middle';x.shadowColor=color;x.shadowBlur=8;x.fillStyle=color;x.fillText('URWA',64,28);x.fillText('URWA',64,28);return c}
+const PINK=['#ff4fa8','#ff7cc0','#ffaad6','#ffe3f1'].map(sprite);
+/* shade ramps (dark to light) for the three tulips and the greenery */
+const TS=[['#6e0820','#c40f33','#ff5a66','#ffc2c6'],['#a02458','#ff5fa4','#ff9ccb','#ffe3f0'],['#8f7d52','#d3c294','#f4e9cc','#ffffff']].map(a=>a.map(sprite));
+const GL=['#17542c','#37965a','#8fd06c'].map(sprite);
+const word=(img,x,y,w,a)=>{g.globalAlpha=a;g.drawImage(img,x-w/2,y-w*.22,w,w*.4375)};
+
+/* heart: points near the surface of the classic 3D heart */
+const heart=[];
+const F=(x,y,z)=>Math.pow(x*x+2.25*y*y+z*z-1,3)-x*x*z*z*z-.1125*y*y*z*z*z;
+while(heart.length<2700){const x=rnd(-1.2,1.2),y=rnd(-.8,.8),z=rnd(-1.1,1.4);if(F(x,y,z)<0&&F(x*1.13,y*1.13,z*1.13)>0)heart.push([x*170,-z*170+20,y*190])}
+
+/* three tulips: every petal, stem and leaf is a cloud of the word URWA */
+const POS=[{x:-132,y:-55,a:-.2},{x:0,y:-105,a:0},{x:132,y:-42,a:.2}];
+const BASEY=70, HEADN=6000;
+const petals=[];
+for(let i=0;i<HEADN;i++){
+  const t=i%3, inner=Math.random()<.42, k=Math.random()*3|0, th=k*TAU/3+(inner?TAU/6:0);
+  const u=Math.pow(Math.random(),.85), v=rnd(-1,1), hw=1.05*(1-.55*u*u*u), ph=th+v*hw;
+  const r=(10+42*Math.sin(Math.PI*Math.pow(u,.8)*.8))*(1+.07*Math.cos(v*1.57))*(inner?.84:1)+rnd(-2,2);
+  const uy=u*(1-.2*v*v)*(inner?.93:1);
+  petals.push({t,lx:r*Math.cos(ph),ly:-uy*125,lz:r*Math.sin(ph),nx:Math.cos(ph),nz:Math.sin(ph),
+    b:.2+.55*u+.2*(1-Math.abs(v))+(inner?-.1:.05)+rnd(-.12,.12),s:rnd(.75,1.2),d:Math.random(),c:t+(Math.random()<.2?1:0),v:Math.random(),p:rnd(0,TAU),h:heart[i]})}
+const green=(x,y,b,s)=>petals.push({g:1,x,y,lv:clamp(b,0,.99)*3|0,s,d:Math.random(),c:0,v:Math.random(),p:rnd(0,TAU)});
+POS.forEach(p=>{for(let i=0;i<230;i++){const s=Math.random(),m=1-s,x0=p.x,y0=p.y+BASEY,x1=p.x*.05,y1=325,cx_=p.x*.45,cy_=200;
+  green(m*m*x0+2*m*s*cx_+s*s*x1+rnd(-4,4),m*m*y0+2*m*s*cy_+s*s*y1,rnd(.2,.9),rnd(.6,.9))}});
+for(const [tx,ty,w] of [[-200,45,26],[196,30,26],[-78,-5,20],[82,12,20],[-150,125,24],[146,108,24],[-22,110,16]])
+  for(let i=0;i<270;i++){const s=Math.random(),m=1-s,P1x=tx*.3,P1y=(300+ty)/2+30;
+    const bx=2*m*s*P1x+s*s*tx, by=m*m*300+2*m*s*P1y+s*s*ty;
+    const dx=2*m*P1x+2*s*(tx-P1x), dy=2*m*(P1y-300)+2*s*(ty-P1y), L=Math.hypot(dx,dy)||1;
+    const o=rnd(-1,1)*w*Math.pow(Math.sin(Math.PI*clamp(s,.01,.99)),.8);
+    green(bx-dy/L*o,by+dx/L*o,.15+.7*s+rnd(-.2,.2),rnd(.7,1))}
+const stars=Array.from({length:240},()=>({x:Math.random(),y:Math.random(),r:rnd(.3,1.6),p:rnd(0,TAU)}));
+const drift=Array.from({length:46},()=>({x:Math.random(),y:Math.random(),v:rnd(.012,.04),r:rnd(5,11),p:rnd(0,TAU)}));
+
+/* timeline, in seconds */
+const BLOOM=8, HOLD=11, GATHER=16, HEART=21, FADE=30, LETTER=33;
+const LINES=["URWA,","I don't know if words can ever explain what your friendship means to me.","But if I could turn my gratitude into something beautiful, I would make a universe just like this one.","Three flowers, thousands of little words, countless glowing stars...","And somehow, every little thing would still spell your name.","You are a true friend, the one who makes hard days lighter and good days better.","If these flowers could speak, they would say thank you over and over again.","And if this universe had one purpose, it would be to remind you how valued you are.","Always remember, you are special. ❤️"];
+const AT=[0,2.5,7,12.5,17,21.5,27,32,37.5].map(v=>LETTER+v);
+const ASK=LETTER+45;
+let SIGN=Infinity, FOREVER=Infinity, ARSAL=Infinity, FULL=Infinity, END=Infinity;
+$('lines').innerHTML=LINES.map((l,i)=>`<p${i?'':' class="name"'}>${l}</p>`).join('');
+const ps=[...$('lines').children];
+/* the name stays out of the page until its moment */
+const dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0)));
+
+let T=0,last=null,running=false,UZ=1,UT=1,FOUND=0;
+const on=(el,v)=>el.classList.toggle('on',v);
+const hand=(el,p)=>el.style.clipPath=`inset(-20% ${(1-p)*100}% -20% 0)`;
+
+function ui(){
+  on($('start'),!running);
+  let c='';
+  if(T>1&&T<7)c='URWA, this little universe is for you.';
+  else if(T>=7&&T<GATHER)c=FOUND?(T<=HOLD+.3?'There. Every petal says URWA.':'Three tulips, and every petal carries your name.'):UZ<1.4?"Do you really know what every Patel is made of? Not from where you're standing. Get closer. Zoom in.":UZ<2.6?'Closer… keep going.':UZ<4?'Almost. A little more…':'More… just a little more…';
+  else if(T>HEART+1.5&&T<FADE)c='“Even a universe full of flowers could never explain how special you are.”';
+  if(c)$('caption').firstChild.textContent=c;
+  on($('caption'),!!c);
+  on($('zb'),running&&T>1.5&&T<GATHER-2);on($('snd'),running);$('zin').classList.toggle('pulse',T>=HOLD&&!FOUND&&UZ<2);
+  on($('letter'),T>LETTER-.5&&T<ASK-2.5);
+  on($('guess'),T>ASK&&SIGN===Infinity);
+  let cur=-1;ps.forEach((p,i)=>{on(p,T>AT[i]);if(T>AT[i])cur=i});
+  if(cur>=0){const sc=$('scroll'),p=ps[cur],want=p.offsetTop+p.offsetHeight/2-sc.clientHeight*.58;sc.scrollTop+=(want-sc.scrollTop)*.05}else $('scroll').scrollTop=0;
+  on($('sig'),T>SIGN+1.5);
+  if(T>ARSAL&&!$('arsal').textContent)$('arsal').textContent=dec('WW91ciBBcnNhbCA=')+'❤️';
+  if(T>FULL&&!$('full').textContent)$('full').textContent=dec('QVJTTEFOIEFCQkFT');
+  hand($('forever'),ease((T-FOREVER)/3));hand($('arsal'),ease((T-ARSAL)/3.6));
+  on($('full'),T>FULL);on($('end'),T>END);
+}
+
+function draw(now){
+  g.setTransform(DPR,0,0,DPR,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.fillStyle='#07040a';g.fillRect(0,0,W,H);
+  const dark=ease((T-FADE)/3), pause=T>SIGN-2?ease((T-SIGN+2)/1.5)*(1-ease((T-SIGN-2)/3)):0;
+  g.fillStyle='#ffe9f5';
+  for(const s of stars){g.globalAlpha=(.25+.55*Math.abs(Math.sin(now*.7+s.p)))*(1-.55*dark)*(1-pause);g.beginPath();g.arc(s.x*W,s.y*H,s.r,0,TAU);g.fill()}
+  g.globalCompositeOperation='lighter';
+
+  const toHeart=clamp((T-GATHER)/(HEART-GATHER)), h=ease((T-GATHER)/4);
+  const back=ease((T-SIGN-2)/4)*.3;
+  const tulipA=T<FADE+3?1-ease((T-GATHER-.5)/2.5):back;
+  const bloom=T>FADE+3?1:ease((T-2)/(BLOOM+1));
+  const grow=T>FADE+3?1:ease(T/3.5);
+  const zoom=T>FADE+3?1:1+.08*ease((T-GATHER+3)/6);
+  const cx=W/2, cy=H*.45, K=S*zoom*(W<H?1.12:1);
+  const sway=i=>Math.sin(now*.8+i*2)*.028;
+  const proj=(x,y,z,a)=>{const X=x*Math.cos(a)-z*Math.sin(a), Z=x*Math.sin(a)+z*Math.cos(a), f=900/(900+Z);return [cx+X*f*S*zoom,cy+y*f*S*zoom,f,Z]};
+
+  /* the URWA tulips: place every word in 3D, then paint far side first, near side last */
+  if(grow>0&&(T<FADE+3||tulipA>.01)){
+    const fx=cx, fy=cy+(POS[1].y+BASEY-60)*K;
+    const open=.6+.4*bloom, hs=(.35+.65*grow)*(.85+.15*bloom), gy=(1-grow)*90;
+    const ang=[0,1,2].map(t=>now*.32+t*2.1), sw=[0,1,2].map(i=>POS[i].a+sway(i));
+    const bend=Math.sin(now*.7)*.008;
+    for(const q of petals){
+      if(q.g){q.sx=cx+(q.x+bend*(330-q.y))*K;q.sy=cy+q.y*K+gy;q.f=1;q.Z=-50;q.sx=fx+(q.sx-fx)*UZ;q.sy=fy+(q.sy-fy)*UZ;continue}
+      const p=POS[q.t],a=ang[q.t],ca=Math.cos(a),sa=Math.sin(a),b=sw[q.t],cb=Math.cos(b),sb=Math.sin(b);
+      const lx=q.lx*open*hs, ly=q.ly*hs, lz=q.lz*open*hs;
+      const X=lx*ca-lz*sa, Z=lx*sa+lz*ca, x=X*cb-ly*sb, y=X*sb+ly*cb, f=900/(900+Z);
+      q.sx=cx+(p.x+x)*K*f;q.sy=cy+(p.y+BASEY+y)*K*f+gy;q.f=f;q.Z=Z;q.sx=fx+(q.sx-fx)*UZ;q.sy=fy+(q.sy-fy)*UZ;
+      q.lv=clamp(q.b-.3*(q.nx*sa+q.nz*ca),0,.99)*4|0}
+    if(tulipA>.01){
+      const A=tulipA*grow;
+      g.globalCompositeOperation='source-over';
+      for(const p of POS){const x=fx+(cx+p.x*K-fx)*UZ,y=fy+(cy+(p.y+20)*K-fy)*UZ,r=130*K*UZ,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(232,62,140,.2)');gr.addColorStop(1,'rgba(232,62,140,0)');g.globalAlpha=A;g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)}
+      for(const q of petals)if(q.g&&q.sx>-60&&q.sx<W+60&&q.sy>-60&&q.sy<H+60)word(GL[q.lv],q.sx,q.sy,5.5*q.s*K*UZ,A*.85);
+      for(const far of [true,false])for(const q of petals){
+        if(q.g||(q.Z>0)!==far||q.sx<-80||q.sx>W+80||q.sy<-80||q.sy>H+80)continue;
+        word(TS[q.t][far?Math.max(0,q.lv-1):q.lv],q.sx,q.sy,8.5*q.s*K*q.f*UZ,A*(far?.55:1))}
+      g.globalCompositeOperation='lighter';
+    }
+  }
+
+  const beat=1+.055*(Math.pow(Math.max(0,Math.sin(now*4.2)),12)+.6*Math.pow(Math.max(0,Math.sin(now*4.2-.9)),12));
+  const heartA=T<FADE?1:1-ease((T-FADE)/3);
+  if(h>0&&heartA>0){const r=260*S*beat,gr=g.createRadialGradient(cx,cy,0,cx,cy,r);gr.addColorStop(0,'rgba(232,62,140,.3)');gr.addColorStop(1,'rgba(232,62,140,0)');g.globalAlpha=ease((T-HEART+2)/3)*heartA;g.fillStyle=gr;g.fillRect(cx-r,cy-r,r*2,r*2)
+    for(const q of petals){
+      if(!q.h)continue;
+      const m=ease(toHeart*1.7-q.d*.7), hz=q.h;
+      const px=q.sx, py=q.sy;
+      const [hx,hy,hf,hZ]=proj(hz[0]*beat,(hz[1]-20)*beat+20,hz[2]*beat,Math.sin(now*.45)*.55);
+      const swirl=Math.sin(Math.PI*m), sa=q.p+now*1.6;
+      const sx=lerp(px,hx,m)+Math.cos(sa)*swirl*120*S, sy=lerp(py,hy,m)+Math.sin(sa)*swirl*80*S, f=lerp(1,hf,m);
+      const a=lerp(.3,clamp(.58-hZ/420,.18,.95),m)*heartA*ease((T-GATHER)/1.5);
+      word(PINK[m<.5?[0,1,3][q.t]:q.c],sx,sy,23*q.s*lerp(1,q.d<.04?1.7:.95,m)*f*S,a);
+    }}
+
+  /* rose petals */
+  const pa=ease((T-GATHER)/5)*(1-.6*dark)*(1-pause);
+  if(pa>0){g.globalCompositeOperation='source-over';g.fillStyle='#e8558f';
+    for(const d of drift){const y=((d.y+now*d.v)%1.1-.05)*H, x=d.x*W+Math.sin(now+d.p)*22;g.globalAlpha=pa*.7;g.beginPath();g.ellipse(x,y,d.r,d.r*.55,now+d.p,0,TAU);g.fill()}
+    g.globalCompositeOperation='lighter'}
+
+  /* the single particle that becomes the signature */
+  if(T>SIGN&&T<SIGN+4){const k=(T-SIGN)/4;
+    for(let i=0;i<260;i++){const q=petals[i*7], r=Math.pow(k,.45)*(.15+q.d)*Math.max(W,H)*.6;
+      word(PINK[i%4],W/2+Math.cos(q.p)*r,H*.45+Math.sin(q.p)*r+k*k*90,38*q.s,(1-k)*.95)}}
+  if(T>FOREVER)for(let i=0;i<46;i++){const d=petals[i*53], a=ease((T-FOREVER)/3)*(.2+.2*Math.sin(now+d.p));
+    word(PINK[d.c],W*(.5+.46*Math.cos(d.p+now*.05*(i%2?1:-1))),H*(.04+.92*((d.v*7+d.d-now*.012)%1+1)%1),34*d.s,a)}
+  /* glowing pen tip while each line is being written */
+  for(const [el,at,dur] of [[$('forever'),FOREVER,3],[$('arsal'),ARSAL,3.6]]){const p=(T-at)/dur;if(p>0&&p<1){const r=el.getBoundingClientRect(),x=r.left+r.width*ease(p),y=r.top+r.height*(.55+.14*Math.sin(p*38));
+    const gr=g.createRadialGradient(x,y,0,x,y,18);gr.addColorStop(0,'#fff');gr.addColorStop(1,'rgba(255,124,192,0)');g.globalAlpha=1;g.fillStyle=gr;g.fillRect(x-18,y-18,36,36)}}
+}
+
+function frame(ms){const dt=last===null?0:Math.min((ms-last)/1000,.1);last=ms;
+  if(running){if(T<HOLD||(FOUND&&ms-FOUND>3200))T+=dt;else if(!FOUND&&UZ>=5)FOUND=ms}
+  if(T>GATHER-2.5)UT=1;UZ+=(UT-UZ)*.06;
+  ui();draw(ms/1000);requestAnimationFrame(frame)}
+const WIN=['YXJzYWw=','YXJzbGFu','YXJzbGFuYWJiYXM=','YXJzYWxhYmJhcw=='].map(dec);
+let tries=0;
+function reset(){T=0;UZ=UT=1;FOUND=0;SIGN=FOREVER=ARSAL=FULL=END=Infinity;tries=0;$('arsal').textContent='';$('full').textContent='';$('msg').textContent='';$('answer').value='';$('scroll').scrollTop=0;$('answer').blur()}
+$('begin').onclick=()=>{reset();running=true;audioStart()};
+$('again').onclick=$('replay').onclick=reset;
+$('form').onsubmit=e=>{e.preventDefault();if(T<ASK||SIGN!==Infinity)return;
+  const v=$('answer').value.toLowerCase().replace(/[^a-z]/g,'').replace(/^(your|its|itis)/,'');
+  if(!v){$('msg').textContent='Type a name first.';return}
+  if(WIN.includes(v)){$('answer').blur();$('msg').textContent='You guessed it! 🎉';SIGN=T+.8;FOREVER=SIGN+2.5;ARSAL=FOREVER+3.5;FULL=ARSAL+4;END=FULL+2.5}
+  else{$('msg').textContent=['Not quite. Keep trying!','Hmm, not that one. Try again.','Think of a true friend... one more try?'][tries++%3];$('answer').select()}};
+/* music: a soft generative piece made live with WebAudio (no files needed) */
+let AC=null,MG=null,BUS=null,muted=false,bi=0,nextT=0;
+const NOTE=m=>440*Math.pow(2,(m-69)/12);
+const CH=[[48,55,64,71,74],[45,52,60,67,72],[41,48,57,64,69],[43,50,59,62,67]];
+function audioStart(){
+  if(AC){AC.resume();return}
+  const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
+  AC=new A();MG=AC.createGain();MG.gain.value=muted?0:.5;
+  const cp=AC.createDynamicsCompressor();MG.connect(cp);cp.connect(AC.destination);
+  const len=AC.sampleRate*3.5,ib=AC.createBuffer(2,len,AC.sampleRate);
+  for(let c=0;c<2;c++){const d=ib.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}
+  const rv=AC.createConvolver();rv.buffer=ib;const rg=AC.createGain();rg.gain.value=.8;rv.connect(rg);rg.connect(MG);
+  BUS=AC.createGain();BUS.connect(MG);BUS.connect(rv);
+  nextT=AC.currentTime+.2;bi=0;setInterval(sched,100)}
+function pad(m,t,d,v,cut){const f=NOTE(m),o=AC.createGain(),lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=cut;
+  o.gain.setValueAtTime(0,t);o.gain.linearRampToValueAtTime(v,t+2);o.gain.setValueAtTime(v,t+d-.5);o.gain.linearRampToValueAtTime(0,t+d+2.5);
+  for(const dt of[-5,5]){const s=AC.createOscillator();s.type='triangle';s.frequency.value=f;s.detune.value=dt;s.connect(lp);s.start(t);s.stop(t+d+2.6)}
+  lp.connect(o);o.connect(BUS)}
+function bell(m,t,v){const f=NOTE(m),o=AC.createGain();o.gain.setValueAtTime(0,t);o.gain.linearRampToValueAtTime(v,t+.01);o.gain.exponentialRampToValueAtTime(.0001,t+2.4);
+  for(const [k,a] of [[1,1],[2,.25],[3.01,.08]]){const s=AC.createOscillator(),q=AC.createGain();s.frequency.value=f*k;q.gain.value=a;s.connect(q);q.connect(o);s.start(t);s.stop(t+2.5)}
+  o.connect(BUS)}
+function thump(t,v){const s=AC.createOscillator(),o=AC.createGain();s.frequency.setValueAtTime(75,t);s.frequency.exponentialRampToValueAtTime(38,t+.25);
+  o.gain.setValueAtTime(v,t);o.gain.exponentialRampToValueAtTime(.0001,t+.35);s.connect(o);o.connect(BUS);s.start(t);s.stop(t+.4)}
+function sched(){
+  if(!AC)return;
+  while(nextT<AC.currentTime+.6){
+    const step=bi%16, ch=CH[(bi/16|0)%4];
+    const tense=running&&T>=HOLD&&!FOUND, lively=running&&T>=GATHER-1&&T<FADE+4, heartbeat=tense||(running&&T>=HEART&&T<FADE);
+    if(step==0)ch.forEach((m,i)=>pad(m,nextT,7.5,i<2?.1:.055,tense?650:1500));
+    const pool=[...ch.slice(2).map(m=>m+12),...ch.slice(1,4).map(m=>m+24)];
+    if(Math.random()<(tense?.15:lively?.75:.45))bell(pool[Math.random()*pool.length|0],nextT+rnd(0,.08),tense?.05:.09);
+    if(heartbeat&&step%3==0){thump(nextT,.3);thump(nextT+.22,.2)}
+    nextT+=.5;bi++}}
+document.addEventListener('visibilitychange',()=>{if(AC)document.hidden?AC.suspend():AC.resume()});
+$('snd').onclick=()=>{muted=!muted;if(MG)MG.gain.setTargetAtTime(muted?0:.5,AC.currentTime,.15);$('snd').style.opacity=muted?.45:1;$('snd').textContent=muted?'×':'♪'};
+const zoomOk=()=>running&&T>1.5&&T<GATHER-2, zb=f=>{if(zoomOk())UT=clamp(UT*f,1,10)};
+addEventListener('wheel',e=>{if(!zoomOk())return;e.preventDefault();zb(Math.exp(-e.deltaY*.003))},{passive:false});
+$('zin').onclick=()=>zb(1.6);$('zout').onclick=()=>zb(1/1.6);
+cv.addEventListener('dblclick',()=>zb(1.8));
+let pd=0;const tdist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+addEventListener('touchstart',e=>{if(e.touches.length==2)pd=tdist(e.touches)},{passive:true});
+addEventListener('touchmove',e=>{if(e.touches.length==2&&pd){e.preventDefault();const d=tdist(e.touches);zb(d/pd);pd=d}},{passive:false});
+addEventListener('touchend',()=>{pd=0});
+addEventListener('keydown',e=>{if(e.key=='+'||e.key=='=')zb(1.4);if(e.key=='-')zb(1/1.4)});
+requestAnimationFrame(frame);
+</script>
